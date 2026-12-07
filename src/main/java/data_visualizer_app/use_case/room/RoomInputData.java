@@ -1,35 +1,44 @@
 package data_visualizer_app.use_case.room;
 
-public class RoomInputData
-{
-    private final String roomCode;
-    private final String xAxis;
-    private final String yAxis;
+/**
+ * The Input Data for the Collaborative Room Trend Line Use Case.
+ */
+public class RoomInputData {
+  private final String roomCode;
+  private final String axisX;
+  private final String axisY;
 
-    public RoomInputData(String roomCode, String xAxis, String yAxis)
-    {
-        this.roomCode = roomCode;
-        this.xAxis = xAxis;
-        this.yAxis = yAxis;
-    }
+  /**
+   * Instantiate a new RoomInputData Object.
+   *
+   * @param roomCode is the room code to join.
+   * @param axisX is the x-axis label.
+   * @param axisY is the y-axis label.
+   */
+  public RoomInputData(String roomCode, String axisX, String axisY) {
+    this.roomCode = roomCode;
+    this.axisX = axisX;
+    this.axisY = axisY;
+  }
 
-    public RoomInputData(String roomCode)
-    {
-        this(roomCode, "", "");
-    }
+  /**
+   * Instantiate a new RoomInputData Object.
+   *
+   * @param roomCode is the room code to sync / leave.
+   */
+  public RoomInputData(String roomCode) {
+    this(roomCode, "", "");
+  }
 
-    public String getRoomCode()
-    {
-        return this.roomCode;
-    }
+  public String getRoomCode() {
+    return this.roomCode;
+  }
 
-    public String getXAxis()
-    {
-        return this.xAxis;
-    }
+  public String getAxisX() {
+    return this.axisX;
+  }
 
-    public String getYAxis()
-    {
-        return this.yAxis;
-    }
+  public String getAxisY() {
+    return this.axisY;
+  }
 }
