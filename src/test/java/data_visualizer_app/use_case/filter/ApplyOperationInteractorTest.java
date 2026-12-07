@@ -286,6 +286,184 @@ class ApplyOperationInteractorTest {
         assertEquals("No dataset loaded. Import a CSV file first.", presenter.failMessage);
     }
 
+    // ---- Undo ----
+
+    @Test
+    void undoRestoresTheTableFromBeforeTheLastOperation() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertSuccess();
+        assertEquals(original.getRows(), presenter.successOutput.getRows());
+        assertEquals("Undid last operation: 3 rows.", presenter.successOutput.getMessage());
+        assertEquals(original, dataAccess.getWorkingSet().getData());
+    }
+
+    @Test
+    void repeatedUndosStepBackInReverseOrder() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        interactor.execute(sort("x", "ascending"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertSuccess();
+        assertEquals(Arrays.asList(
+                Arrays.asList(3.0, 10.0),
+                Arrays.asList(2.0, 1000.0)), dataAccess.getWorkingSet().getData().getRows());
+
+        interactor.undo();
+
+        assertEquals(2, presenter.successCount);
+        assertEquals(original, dataAccess.getWorkingSet().getData());
+    }
+
+    @Test
+    void undoWithAnEmptyHistoryFailsAndKeepsTheData() {
+        interactor.undo();
+
+        assertFailureAndWorkingSetUnchanged();
+        assertEquals("Nothing to undo.", presenter.failMessage);
+    }
+
+    @Test
+    void undoWithNoWorkingSetFails() {
+        ApplyOperationInteractor emptyInteractor = new ApplyOperationInteractor(
+                new InMemoryWorkingSetDataAccessObject(), new DefaultDataOperationFactory(), presenter);
+
+        emptyInteractor.undo();
+
+        assertFailure();
+        assertEquals("No dataset loaded. Import a CSV file first.", presenter.failMessage);
+    }
+
+    @Test
+    void failedOperationAddsNothingToUndo() {
+        interactor.execute(threshold("x", ">", "abc"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertFailureAndWorkingSetUnchanged();
+        assertEquals("Nothing to undo.", presenter.failMessage);
+    }
+
+    @Test
+    void newWorkingSetStartsWithNothingToUndo() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        // Importing a file replaces the working set with a new one.
+        dataAccess.saveWorkingSet(new WorkingSet(original));
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertFailureAndWorkingSetUnchanged();
+        assertEquals("Nothing to undo.", presenter.failMessage);
+    }
+
+    // ---- Reset ----
+
+    @Test
+    void resetRestoresTheOriginalTable() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        interactor.execute(sort("x", "ascending"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.reset();
+
+        assertSuccess();
+        assertEquals(original.getRows(), presenter.successOutput.getRows());
+        assertEquals("Reset to original data: 3 rows.", presenter.successOutput.getMessage());
+        assertEquals(original, dataAccess.getWorkingSet().getData());
+    }
+
+    @Test
+    void resetEmptiesTheHistory() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        interactor.execute(sort("x", "ascending"));
+        interactor.reset();
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertFailureAndWorkingSetUnchanged();
+        assertEquals("Nothing to undo.", presenter.failMessage);
+    }
+
+    @Test
+    void resetWithAnEmptyHistoryFailsAndKeepsTheData() {
+        interactor.reset();
+
+        assertFailureAndWorkingSetUnchanged();
+        assertEquals("Nothing to undo.", presenter.failMessage);
+    }
+
+    @Test
+    void resetWithNoWorkingSetFails() {
+        ApplyOperationInteractor emptyInteractor = new ApplyOperationInteractor(
+                new InMemoryWorkingSetDataAccessObject(), new DefaultDataOperationFactory(), presenter);
+
+        emptyInteractor.reset();
+
+        assertFailure();
+        assertEquals("No dataset loaded. Import a CSV file first.", presenter.failMessage);
+    }
+
+    // ---- Can undo ----
+
+    @Test
+    void cannotUndoBeforeAnyOperation() {
+        interactor.loadCurrentData();
+
+        assertSuccess();
+        assertFalse(presenter.successOutput.canUndo());
+    }
+
+    @Test
+    void canUndoAfterAnOperation() {
+        interactor.execute(threshold("x", ">", "1.5"));
+
+        assertSuccess();
+        assertTrue(presenter.successOutput.canUndo());
+    }
+
+    @Test
+    void canStillUndoWhileOperationsRemain() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        interactor.execute(sort("x", "ascending"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertSuccess();
+        assertTrue(presenter.successOutput.canUndo());
+    }
+
+    @Test
+    void cannotUndoAfterUndoingTheOnlyOperation() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.undo();
+
+        assertSuccess();
+        assertFalse(presenter.successOutput.canUndo());
+    }
+
+    @Test
+    void cannotUndoAfterReset() {
+        interactor.execute(threshold("x", ">", "1.5"));
+        interactor.execute(sort("x", "ascending"));
+        presenter = newPresenterAndInteractor();
+
+        interactor.reset();
+
+        assertSuccess();
+        assertFalse(presenter.successOutput.canUndo());
+    }
+
     // ---- Navigation ----
 
     @Test
@@ -311,6 +489,13 @@ class ApplyOperationInteractorTest {
         Map<String, String> parameters = new HashMap<>();
         parameters.put(ApplyOperationInputData.DIRECTION, direction);
         return new ApplyOperationInputData(OperationType.SORT, column, parameters);
+    }
+
+    /** Starts recording again, so a test checks only the calls made after this point. */
+    private RecordingPresenter newPresenterAndInteractor() {
+        RecordingPresenter freshPresenter = new RecordingPresenter();
+        interactor = new ApplyOperationInteractor(dataAccess, new DefaultDataOperationFactory(), freshPresenter);
+        return freshPresenter;
     }
 
     private void assertSuccess() {

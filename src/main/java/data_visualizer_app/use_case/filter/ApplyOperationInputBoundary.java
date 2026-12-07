@@ -6,5 +6,11 @@ public interface ApplyOperationInputBoundary {
     /** Shows the current working set without changing it. */
     void loadCurrentData();
 
+    /** Restores the data from before the last operation. */
+    void undo();
+
+    /** Restores the data as it was first imported. */
+    void reset();
+
     void switchToGraphView();
 }
