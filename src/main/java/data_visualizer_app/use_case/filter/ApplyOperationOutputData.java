@@ -9,11 +9,14 @@ public class ApplyOperationOutputData {
     private final List<String> columnNames;
     private final List<List<Double>> rows;
     private final String message;
+    private final boolean canUndo;
 
-    public ApplyOperationOutputData(List<String> columnNames, List<List<Double>> rows, String message) {
+    public ApplyOperationOutputData(List<String> columnNames, List<List<Double>> rows, String message,
+                                    boolean canUndo) {
         this.columnNames = columnNames;
         this.rows = rows;
         this.message = message;
+        this.canUndo = canUndo;
     }
 
     public List<String> getColumnNames() {
@@ -30,5 +33,10 @@ public class ApplyOperationOutputData {
 
     public String getMessage() {
         return message;
+    }
+
+    /** Whether there is an earlier version of the data to go back to. */
+    public boolean canUndo() {
+        return canUndo;
     }
 }

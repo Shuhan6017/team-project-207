@@ -211,8 +211,13 @@ The use case numbers below match the numbers used in our branch names, issues an
 7. The system shows the updated table and the message "Operation applied: N rows."
 8. The user selects *Back to graph*, and the system plots the updated data (Use Case 2).
 
-Operations change the working set in memory, never the CSV file on disk. Operations build on each other;
-to start over, the user imports the file again.
+Operations change the working set in memory, never the CSV file on disk. Operations build on each other.
+
+**Alternative: Undo.** The user selects *Undo*. The system restores the data from before the last operation and shows "Undid last operation: N rows." Repeating *Undo* steps back one operation at a time.
+
+**Alternative: Reset.** The user selects *Reset*. The system restores the data as it was imported and shows "Reset to original data: N rows."
+
+*Undo* and *Reset* are only enabled when there is an operation to undo.
 
 **Extensions:**
 
@@ -227,6 +232,9 @@ to start over, the user imports the file again.
 
 **6c.** No rows satisfy the threshold filter.
    1. The system shows an empty table and the message "No matching records found."
+
+**Undo/Reset a.** There is no operation to undo.
+   1. The system shows "Nothing to undo." and the working set is unchanged.
 
 ---
 
@@ -293,11 +301,19 @@ All entities are in `src/main/java/data_visualizer_app/entity`.
 - Methods: `getColumnNames()`, `getRows()`, `getRowCount()`, `isEmpty()`, `indexOf(String columnName)` (throws `InvalidOperationException` if the column does not exist), `equals()`, `hashCode()`, `toString()`
 - The constructor rejects a row that does not have one value per column.
 
-**`WorkingSet`**: the data the user is currently working on. Operations never change a `DataTable`; the working set swaps in the new table they return.
-- Instance variables: `data: DataTable`
-- Methods: `getData()`, `setData(DataTable data)`
+**`WorkingSet`**: the data the user is currently working on. Operations never change a `DataTable`; the working set swaps in the new table they return. It is the originator in the Memento pattern: it saves and restores snapshots of its data.
+- Instance variables: `data: DataTable`, `history: OperationHistory`
+- Methods: `getData()`, `setData(DataTable data)`, `getHistory()`, `createMemento()`, `restore(WorkingSetMemento memento)`
 
-**`Dataset`**: an imported dataset that never changes. It is only used in tests so far; it is meant to keep the original import so a *reset filters* feature can be added.
+**`WorkingSetMemento`**: a saved snapshot of a working set's data (the memento). Only `WorkingSet` can create one or read inside it. Tables never change, so the snapshot just keeps a reference to the old table.
+- Instance variables: `data: DataTable`
+- Methods: `getData()` (package-private, so only classes in `entity` can call it)
+
+**`OperationHistory`**: the snapshots saved before each filter operation, oldest first (the caretaker). It never looks inside a snapshot. Each working set has its own history, so importing a new file starts with an empty one.
+- Instance variables: `mementos: List<WorkingSetMemento>`
+- Methods: `push(WorkingSetMemento memento)`, `pop()` (removes and returns the most recent snapshot), `popAll()` (returns the oldest snapshot and removes all of them), `isEmpty()`
+
+**`Dataset`**: an imported dataset that never changes. It is only used in tests so far.
 - Instance variables: `name: String`, `data: DataTable`
 - Methods: `getName()`, `getData()`
 
@@ -343,6 +359,10 @@ All entities are in `src/main/java/data_visualizer_app/entity`.
 ```mermaid
 classDiagram
     WorkingSet --> DataTable
+    WorkingSet --> OperationHistory
+    WorkingSet ..> WorkingSetMemento : creates / restores
+    OperationHistory "1" --> "*" WorkingSetMemento
+    WorkingSetMemento --> DataTable
     Dataset --> DataTable
     DataOperation ..> DataTable : apply
     DataOperation <|.. ThresholdFilterOperation
@@ -407,6 +427,7 @@ These are Java libraries, not web APIs; they are listed here for completeness.
 - **Builder:** `AppBuilder` and `FilterViewBuilder` build the app step by step and connect each use case's controller, interactor, presenter and data access object.
 - **Factory:** `DataOperationFactory` / `DefaultDataOperationFactory` turn a filter request into the right `DataOperation`. Adding an operation does not change the interactor.
 - **Strategy:** each `DataOperation` (threshold filter, sort, log transform) is a separate strategy behind one interface. On the screen, each `OperationPanel` provides the inputs for one operation.
+- **Memento:** before each filter operation, `WorkingSet` (the originator) saves a `WorkingSetMemento` of its data in its `OperationHistory` (the caretaker). Undo restores the most recent snapshot and Reset restores the first one (the imported data). Only `WorkingSet` can read inside a snapshot, and since tables never change, a snapshot just keeps a reference to the old table.
 - **Observer:** each view model keeps a list of listeners (the views) and notifies them when its state changes; `ViewManagerModel` notifies `ViewManager` to switch screens.
 - **Adapter:** `DataTableAdapter` adapts the export data to Swing's `TableModel` for the export preview.
 - **Dependency injection:** every interactor receives its data access interfaces and presenter through its constructor, so tests can pass in fakes.
@@ -446,7 +467,6 @@ force_N,extension_cm
 
 ## Future Improvements
 
-- **Reset filters:** keep the original import (the `Dataset` entity) so the user can undo all operations without importing the file again.
 - **Save styles:** chosen colours and shapes are kept in memory only and are lost when the app closes; they could be saved to a file.
 - **Curved trend lines:** trend lines are stored as a list of polynomial coefficients, so the room could support curves as well as straight lines.
 - **More import sources:** load data from a URL or from a shared room, not only from a local CSV file.

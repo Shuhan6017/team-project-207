@@ -37,6 +37,8 @@ public class FilterView extends JPanel implements FilterViewModelListener {
     private final CardLayout inputLayout = new CardLayout();
     private final JPanel inputPanel = new JPanel(inputLayout);
     private final JButton applyButton = new JButton("Apply");
+    private final JButton undoButton = new JButton("Undo");
+    private final JButton resetButton = new JButton("Reset");
     private final JButton backButton = new JButton("Back to graph");
     private final JLabel rowCountLabel = new JLabel();
     private final JLabel messageLabel = new JLabel();
@@ -52,6 +54,8 @@ public class FilterView extends JPanel implements FilterViewModelListener {
 
         operationBox.addActionListener(event -> showSelectedInputs());
         applyButton.addActionListener(event -> applySelectedOperation());
+        undoButton.addActionListener(event -> controller.undo());
+        resetButton.addActionListener(event -> controller.reset());
         backButton.addActionListener(event -> controller.switchToGraphView());
         viewModel.addListener(this);
         stateChanged();
@@ -73,6 +77,8 @@ public class FilterView extends JPanel implements FilterViewModelListener {
         showColumns(state.getColumnNames());
         showMessage(state);
         applyButton.setEnabled(!state.getColumnNames().isEmpty());
+        undoButton.setEnabled(state.canUndo());
+        resetButton.setEnabled(state.canUndo());
     }
 
     private void nameComponents() {
@@ -80,6 +86,8 @@ public class FilterView extends JPanel implements FilterViewModelListener {
         operationBox.setName("operation");
         columnBox.setName("column");
         applyButton.setName("apply");
+        undoButton.setName("undo");
+        resetButton.setName("reset");
         backButton.setName("back");
         rowCountLabel.setName("rowCount");
         messageLabel.setName("message");
@@ -93,14 +101,23 @@ public class FilterView extends JPanel implements FilterViewModelListener {
     }
 
     private void layOutComponents() {
-        final JPanel controls = new JPanel();
-        controls.add(new JLabel("Operation"));
-        controls.add(operationBox);
-        controls.add(new JLabel("Column"));
-        controls.add(columnBox);
-        controls.add(inputPanel);
-        controls.add(applyButton);
-        controls.add(backButton);
+        // First row: choose and apply an operation. Second row: undo, reset and leave.
+        final JPanel operationRow = new JPanel();
+        operationRow.add(new JLabel("Operation"));
+        operationRow.add(operationBox);
+        operationRow.add(new JLabel("Column"));
+        operationRow.add(columnBox);
+        operationRow.add(inputPanel);
+        operationRow.add(applyButton);
+
+        final JPanel buttonRow = new JPanel();
+        buttonRow.add(undoButton);
+        buttonRow.add(resetButton);
+        buttonRow.add(backButton);
+
+        final JPanel controls = new JPanel(new BorderLayout());
+        controls.add(operationRow, BorderLayout.NORTH);
+        controls.add(buttonRow, BorderLayout.SOUTH);
 
         final JPanel status = new JPanel(new BorderLayout(PADDING, 0));
         status.add(messageLabel, BorderLayout.CENTER);

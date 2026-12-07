@@ -16,16 +16,16 @@ public class FilterPresenter implements ApplyOperationOutputBoundary {
 
     @Override
     public void prepareSuccessView(ApplyOperationOutputData outputData) {
-        viewModel.setState(new FilterState(
-                outputData.getColumnNames(), outputData.getRows(), outputData.getMessage(), true));
+        viewModel.setState(new FilterState(outputData.getColumnNames(), outputData.getRows(),
+                outputData.getMessage(), true, outputData.canUndo()));
     }
 
-    /** Shows the error and keeps the data that is already displayed. */
+    /** Shows the error and keeps the data (and undo state) that is already displayed. */
     @Override
     public void prepareFailView(String errorMessage) {
         final FilterState current = viewModel.getState();
-        viewModel.setState(new FilterState(
-                current.getColumnNames(), current.getRows(), errorMessage, false));
+        viewModel.setState(new FilterState(current.getColumnNames(), current.getRows(),
+                errorMessage, false, current.canUndo()));
     }
 
     @Override
