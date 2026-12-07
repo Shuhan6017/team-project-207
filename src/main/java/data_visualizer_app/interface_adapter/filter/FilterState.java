@@ -11,17 +11,20 @@ public class FilterState {
     private final List<List<Double>> rows;
     private final String message;
     private final boolean success;
+    private final boolean canUndo;
 
     /** Creates the state for when no data has been loaded. */
     public FilterState() {
-        this(Collections.emptyList(), Collections.emptyList(), "", true);
+        this(Collections.emptyList(), Collections.emptyList(), "", true, false);
     }
 
-    public FilterState(List<String> columnNames, List<List<Double>> rows, String message, boolean success) {
+    public FilterState(List<String> columnNames, List<List<Double>> rows, String message, boolean success,
+                       boolean canUndo) {
         this.columnNames = columnNames;
         this.rows = rows;
         this.message = message;
         this.success = success;
+        this.canUndo = canUndo;
     }
 
     public List<String> getColumnNames() {
@@ -38,5 +41,9 @@ public class FilterState {
 
     public boolean isSuccess() {
         return success;
+    }
+
+    public boolean canUndo() {
+        return canUndo;
     }
 }

@@ -33,6 +33,14 @@ public class FilterController {
         interactor.loadCurrentData();
     }
 
+    public void undo() {
+        interactor.undo();
+    }
+
+    public void reset() {
+        interactor.reset();
+    }
+
     public void switchToGraphView() {
         interactor.switchToGraphView();
     }
