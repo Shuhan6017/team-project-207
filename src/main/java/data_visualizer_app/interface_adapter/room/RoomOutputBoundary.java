@@ -2,9 +2,21 @@ package data_visualizer_app.interface_adapter.room;
 
 import data_visualizer_app.use_case.room.RoomOutputData;
 
-public interface RoomOutputBoundary
-{
-    void prepareSuccessView(RoomOutputData payload);
+/**
+ * The output boundary of the Collaborative Room Trend Line use case.
+ */
+public interface RoomOutputBoundary {
+  /**
+   * Prepare the success view of the use case.
+   *
+   * @param payload is the content sent from the interactor.
+   */
+  void prepareSuccessView(RoomOutputData payload);
 
-    void prepareFailView(String msg);
+  /**
+   * Prepare the fail view of the use case.
+   *
+   * @param msg is the error message sent from the interactor.
+   */
+  void prepareFailView(String msg);
 }

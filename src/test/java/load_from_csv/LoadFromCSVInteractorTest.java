@@ -1,12 +1,12 @@
 package load_from_csv;
 
 import data_visualizer_app.entity.WorkingSet;
-import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCSVOutputBoundary;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVDataAccessInterface;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVInputBoundary;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVInputData;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVInteractor;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVOutputData;
+import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCsvOutputBoundary;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvDataAccessInterface;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvInputBoundary;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvInputData;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvInteractor;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvOutputData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -15,16 +15,16 @@ import java.util.List;
 public class LoadFromCSVInteractorTest
 {
     private WorkingSet savedWorkingSet;
-    private final LoadFromCSVDataAccessInterface testDataAccessObject = workingSet -> savedWorkingSet = workingSet;
+    private final LoadFromCsvDataAccessInterface testDataAccessObject = workingSet -> savedWorkingSet = workingSet;
 
     @Test
     void successTest()
     {
-        LoadFromCSVInputData filePathPayload = new LoadFromCSVInputData("src/main/resources/fake_data.csv");
-        LoadFromCSVOutputBoundary testPresenter = new LoadFromCSVOutputBoundary()
+        LoadFromCsvInputData filePathPayload = new LoadFromCsvInputData("src/main/resources/fake_data.csv");
+        LoadFromCsvOutputBoundary testPresenter = new LoadFromCsvOutputBoundary()
         {
             @Override
-            public void prepareSuccessView(LoadFromCSVOutputData csvContentPayload)
+            public void prepareSuccessView(LoadFromCsvOutputData csvContentPayload)
             {
                 Assertions.assertEquals(List.of("force_N", "extension_cm"), csvContentPayload.getColumnNames());
                 Assertions.assertTrue(csvContentPayload.getRowCount() > 0);
@@ -37,7 +37,7 @@ public class LoadFromCSVInteractorTest
             }
         };
 
-        LoadFromCSVInputBoundary interactor = new LoadFromCSVInteractor(testDataAccessObject, testPresenter);
+        LoadFromCsvInputBoundary interactor = new LoadFromCsvInteractor(testDataAccessObject, testPresenter);
         interactor.execute(filePathPayload);
 
         Assertions.assertNotNull(savedWorkingSet, "The loaded data should be saved.");
@@ -47,11 +47,11 @@ public class LoadFromCSVInteractorTest
     @Test
     void notCSVFailTest()
     {
-        LoadFromCSVInputData filePathPayload = new LoadFromCSVInputData("data.txt");
-        LoadFromCSVOutputBoundary testPresenter = new LoadFromCSVOutputBoundary()
+        LoadFromCsvInputData filePathPayload = new LoadFromCsvInputData("data.txt");
+        LoadFromCsvOutputBoundary testPresenter = new LoadFromCsvOutputBoundary()
         {
             @Override
-            public void prepareSuccessView(LoadFromCSVOutputData csvContentPayload)
+            public void prepareSuccessView(LoadFromCsvOutputData csvContentPayload)
             {
                 Assertions.fail("Use case success is unexpected.");
             }
@@ -63,7 +63,7 @@ public class LoadFromCSVInteractorTest
             }
         };
 
-        LoadFromCSVInputBoundary interactor = new LoadFromCSVInteractor(testDataAccessObject, testPresenter);
+        LoadFromCsvInputBoundary interactor = new LoadFromCsvInteractor(testDataAccessObject, testPresenter);
         interactor.execute(filePathPayload);
 
         Assertions.assertNull(savedWorkingSet, "Nothing should be saved after a failure.");
@@ -72,11 +72,11 @@ public class LoadFromCSVInteractorTest
     @Test
     void missingFileFailTest()
     {
-        LoadFromCSVInputData filePathPayload = new LoadFromCSVInputData("does_not_exist.csv");
-        LoadFromCSVOutputBoundary testPresenter = new LoadFromCSVOutputBoundary()
+        LoadFromCsvInputData filePathPayload = new LoadFromCsvInputData("does_not_exist.csv");
+        LoadFromCsvOutputBoundary testPresenter = new LoadFromCsvOutputBoundary()
         {
             @Override
-            public void prepareSuccessView(LoadFromCSVOutputData csvContentPayload)
+            public void prepareSuccessView(LoadFromCsvOutputData csvContentPayload)
             {
                 Assertions.fail("Use case success is unexpected.");
             }
@@ -88,7 +88,7 @@ public class LoadFromCSVInteractorTest
             }
         };
 
-        LoadFromCSVInputBoundary interactor = new LoadFromCSVInteractor(testDataAccessObject, testPresenter);
+        LoadFromCsvInputBoundary interactor = new LoadFromCsvInteractor(testDataAccessObject, testPresenter);
         interactor.execute(filePathPayload);
 
         Assertions.assertNull(savedWorkingSet, "Nothing should be saved after a failure.");
