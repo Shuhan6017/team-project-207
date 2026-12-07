@@ -135,10 +135,19 @@ class DataToVisualizationInteractorTest {
     assertTrue(presenter.switchedToCustomize);
   }
 
+  @Test
+  void switchToFilterViewTellsPresenter() {
+    interactor.switchToFilterView();
+
+    assertTrue(presenter.switchedToFilter);
+    assertFalse(presenter.switchedToCustomize);
+  }
+
   private static class RecordingPresenter implements DataToVisualizationOutputBoundary {
     private DataToVisualizationOutputData output;
     private String error;
     private boolean switchedToCustomize;
+    private boolean switchedToFilter;
 
     @Override
     public void prepareSuccessView(DataToVisualizationOutputData outputData) {
@@ -156,6 +165,8 @@ class DataToVisualizationInteractorTest {
     }
 
     @Override
-    public void prepareSwitchToFilterView() {}
+    public void prepareSwitchToFilterView() {
+      switchedToFilter = true;
+    }
   }
 }
