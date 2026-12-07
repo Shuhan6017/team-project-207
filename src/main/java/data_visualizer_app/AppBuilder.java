@@ -4,7 +4,6 @@ import data_visualizer_app.data_access.FileSaveDataAccessObject;
 import data_visualizer_app.data_access.InMemoryStyleDataAccessObject;
 import data_visualizer_app.data_access.InMemoryWorkingSetDataAccessObject;
 import data_visualizer_app.data_access.RoomTrendLineDataAccessObject;
-import data_visualizer_app.interface_adapter.*;
 import data_visualizer_app.interface_adapter.ViewManagerModel;
 import data_visualizer_app.interface_adapter.customize_data.CustomizeDataController;
 import data_visualizer_app.interface_adapter.customize_data.CustomizeDataPresenter;
@@ -16,10 +15,10 @@ import data_visualizer_app.interface_adapter.export.SaveDataController;
 import data_visualizer_app.interface_adapter.export.SaveDataPresenter;
 import data_visualizer_app.interface_adapter.export.SaveDataViewModel;
 import data_visualizer_app.interface_adapter.filter.FilterViewModel;
-import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCSVController;
-import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCSVOutputBoundary;
-import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCSVPresenter;
-import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCSVViewModel;
+import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCsvController;
+import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCsvOutputBoundary;
+import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCsvPresenter;
+import data_visualizer_app.interface_adapter.load_from_csv.LoadFromCsvViewModel;
 import data_visualizer_app.interface_adapter.room.RoomController;
 import data_visualizer_app.interface_adapter.room.RoomOutputBoundary;
 import data_visualizer_app.interface_adapter.room.RoomPresenter;
@@ -35,13 +34,13 @@ import data_visualizer_app.use_case.export.SaveDataAccessInterface;
 import data_visualizer_app.use_case.export.SaveDataInputBoundary;
 import data_visualizer_app.use_case.export.SaveDataInteractor;
 import data_visualizer_app.use_case.export.SaveDataOutputBoundary;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVInputBoundary;
-import data_visualizer_app.use_case.load_from_csv.LoadFromCSVInteractor;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvInputBoundary;
+import data_visualizer_app.use_case.load_from_csv.LoadFromCsvInteractor;
 import data_visualizer_app.use_case.room.RoomInputBoundary;
 import data_visualizer_app.use_case.room.RoomInteractor;
 import data_visualizer_app.view.CustomizeDataView;
 import data_visualizer_app.view.DataToVisualizationView;
-import data_visualizer_app.view.LoadFromCSVView;
+import data_visualizer_app.view.LoadFromCsvView;
 import data_visualizer_app.view.ViewManager;
 import data_visualizer_app.view.filter.FilterView;
 import java.awt.*;
@@ -59,27 +58,27 @@ public class AppBuilder {
 
   // Use case add: public data_visualizer_app.AppBuilder addUseCase() {}
 
-  private LoadFromCSVView loadFromCSVView;
-  private LoadFromCSVViewModel loadFromCSVViewModel;
+  private LoadFromCsvView loadFromCsvView;
+  private LoadFromCsvViewModel loadFromCsvViewModel;
 
-  public AppBuilder addLoadFromCSVView() {
-    this.loadFromCSVViewModel = new LoadFromCSVViewModel();
-    this.loadFromCSVView = new LoadFromCSVView(this.loadFromCSVViewModel);
+  public AppBuilder addLoadFromCsvView() {
+    this.loadFromCsvViewModel = new LoadFromCsvViewModel();
+    this.loadFromCsvView = new LoadFromCsvView(this.loadFromCsvViewModel);
 
-    this.cardPanel.add(loadFromCSVView, "Load_From_CSV");
+    this.cardPanel.add(loadFromCsvView, "Load_From_CSV");
 
     return this;
   }
 
-  public AppBuilder addLoadFromCSVUseCase() {
-    final LoadFromCSVOutputBoundary loadFromCSVPresenter =
-        new LoadFromCSVPresenter(this.loadFromCSVViewModel, this.viewManagerModel);
-    final LoadFromCSVInputBoundary loadFromCSVInteractor =
-        new LoadFromCSVInteractor(
-            this.workingSetDataAccessObject::saveWorkingSet, loadFromCSVPresenter);
+  public AppBuilder addLoadFromCsvUseCase() {
+    final LoadFromCsvOutputBoundary loadFromCsvPresenter =
+        new LoadFromCsvPresenter(this.loadFromCsvViewModel, this.viewManagerModel);
+    final LoadFromCsvInputBoundary loadFromCsvInteractor =
+        new LoadFromCsvInteractor(
+            this.workingSetDataAccessObject::saveWorkingSet, loadFromCsvPresenter);
 
-    LoadFromCSVController loadFromCSVController = new LoadFromCSVController(loadFromCSVInteractor);
-    this.loadFromCSVView.setLoadFromCSVController(loadFromCSVController);
+    LoadFromCsvController loadFromCsvController = new LoadFromCsvController(loadFromCsvInteractor);
+    this.loadFromCsvView.setLoadFromCsvController(loadFromCsvController);
     return this;
   }
 
