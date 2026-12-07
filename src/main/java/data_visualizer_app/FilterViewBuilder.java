@@ -14,43 +14,48 @@ import data_visualizer_app.view.filter.LogPanel;
 import data_visualizer_app.view.filter.OperationPanel;
 import data_visualizer_app.view.filter.SortPanel;
 import data_visualizer_app.view.filter.ThresholdPanel;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * Connects every layer of the filter use case and creates its view.
- * The view loads the current working set itself each time it is shown.
+ * Connects every layer of the filter use case and creates its view. The view loads the current
+ * working set itself each time it is shown.
  */
 public class FilterViewBuilder {
-    private final WorkingSetDataAccessInterface dataAccessObject;
-    private final ViewManagerModel viewManagerModel;
+  private final WorkingSetDataAccessInterface dataAccessObject;
+  private final ViewManagerModel viewManagerModel;
 
-    public FilterViewBuilder(WorkingSetDataAccessInterface dataAccessObject, ViewManagerModel viewManagerModel) {
-        this.dataAccessObject = dataAccessObject;
-        this.viewManagerModel = viewManagerModel;
+  public FilterViewBuilder(
+      WorkingSetDataAccessInterface dataAccessObject, ViewManagerModel viewManagerModel) {
+    this.dataAccessObject = dataAccessObject;
+    this.viewManagerModel = viewManagerModel;
+  }
+
+  /** Creates the filter view, connected to its controller, interactor and presenter. */
+  public FilterView build() {
+    final FilterViewModel viewModel = new FilterViewModel();
+    final ApplyOperationInputBoundary interactor =
+        new ApplyOperationInteractor(
+            dataAccessObject,
+            new DefaultDataOperationFactory(),
+            new FilterPresenter(viewModel, viewManagerModel));
+    final FilterController controller = new FilterController(interactor);
+
+    final List<OperationPanel> operationPanels =
+        Arrays.asList(
+            new ThresholdPanel(controller, getOperatorSymbols()),
+            new LogPanel(controller),
+            new SortPanel(controller, Arrays.asList("ascending", "descending")));
+
+    return new FilterView(viewModel, controller, operationPanels);
+  }
+
+  private static List<String> getOperatorSymbols() {
+    final List<String> symbols = new ArrayList<>();
+    for (ComparisonOperator operator : ComparisonOperator.values()) {
+      symbols.add(operator.getSymbol());
     }
-
-    public FilterView build() {
-        final FilterViewModel viewModel = new FilterViewModel();
-        final ApplyOperationInputBoundary interactor = new ApplyOperationInteractor(
-                dataAccessObject, new DefaultDataOperationFactory(), new FilterPresenter(viewModel, viewManagerModel));
-        final FilterController controller = new FilterController(interactor);
-
-        final List<OperationPanel> operationPanels = Arrays.asList(
-                new ThresholdPanel(controller, getOperatorSymbols()),
-                new LogPanel(controller),
-                new SortPanel(controller, Arrays.asList("ascending", "descending")));
-
-        return new FilterView(viewModel, controller, operationPanels);
-    }
-
-    private static List<String> getOperatorSymbols() {
-        final List<String> symbols = new ArrayList<>();
-        for (ComparisonOperator operator : ComparisonOperator.values()) {
-            symbols.add(operator.getSymbol());
-        }
-        return symbols;
-    }
+    return symbols;
+  }
 }

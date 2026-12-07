@@ -4,7 +4,12 @@ import data_visualizer_app.interface_adapter.filter.FilterController;
 import data_visualizer_app.interface_adapter.filter.FilterState;
 import data_visualizer_app.interface_adapter.filter.FilterViewModel;
 import data_visualizer_app.interface_adapter.filter.FilterViewModelListener;
-
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -13,162 +18,161 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.util.List;
 
-/**
- * Shows the working set and lets the user apply operations to it.
- */
+/** Shows the working set and lets the user apply operations to it. */
 public class FilterView extends JPanel implements FilterViewModelListener {
-    private static final int PADDING = 10;
-    private static final Color ERROR_COLOR = new Color(180, 0, 0);
+  private static final int PADDING = 10;
+  private static final Color ERROR_COLOR = new Color(180, 0, 0);
 
-    private final FilterViewModel viewModel;
-    private final FilterController controller;
-    private final List<OperationPanel> operationPanels;
+  private final FilterViewModel viewModel;
+  private final FilterController controller;
+  private final List<OperationPanel> operationPanels;
 
-    private final JTable table = new JTable();
-    private final JComboBox<String> operationBox = new JComboBox<>();
-    private final JComboBox<String> columnBox = new JComboBox<>();
-    private final CardLayout inputLayout = new CardLayout();
-    private final JPanel inputPanel = new JPanel(inputLayout);
-    private final JButton applyButton = new JButton("Apply");
-    private final JButton undoButton = new JButton("Undo");
-    private final JButton resetButton = new JButton("Reset");
-    private final JButton backButton = new JButton("Back to graph");
-    private final JLabel rowCountLabel = new JLabel();
-    private final JLabel messageLabel = new JLabel();
+  private final JTable table = new JTable();
+  private final JComboBox<String> operationBox = new JComboBox<>();
+  private final JComboBox<String> columnBox = new JComboBox<>();
+  private final CardLayout inputLayout = new CardLayout();
+  private final JPanel inputPanel = new JPanel(inputLayout);
+  private final JButton applyButton = new JButton("Apply");
+  private final JButton undoButton = new JButton("Undo");
+  private final JButton resetButton = new JButton("Reset");
+  private final JButton backButton = new JButton("Back to graph");
+  private final JLabel rowCountLabel = new JLabel();
+  private final JLabel messageLabel = new JLabel();
 
-    public FilterView(FilterViewModel viewModel, FilterController controller, List<OperationPanel> operationPanels) {
-        this.viewModel = viewModel;
-        this.controller = controller;
-        this.operationPanels = operationPanels;
+  /** Creates the view with one input panel for each available operation. */
+  public FilterView(
+      FilterViewModel viewModel,
+      FilterController controller,
+      List<OperationPanel> operationPanels) {
+    this.viewModel = viewModel;
+    this.controller = controller;
+    this.operationPanels = operationPanels;
 
-        nameComponents();
-        addOperations();
-        layOutComponents();
+    nameComponents();
+    addOperations();
+    layOutComponents();
 
-        operationBox.addActionListener(event -> showSelectedInputs());
-        applyButton.addActionListener(event -> applySelectedOperation());
-        undoButton.addActionListener(event -> controller.undo());
-        resetButton.addActionListener(event -> controller.reset());
-        backButton.addActionListener(event -> controller.switchToGraphView());
-        viewModel.addListener(this);
-        stateChanged();
+    operationBox.addActionListener(event -> showSelectedInputs());
+    applyButton.addActionListener(event -> applySelectedOperation());
+    undoButton.addActionListener(event -> controller.undo());
+    resetButton.addActionListener(event -> controller.reset());
+    backButton.addActionListener(event -> controller.switchToGraphView());
+    viewModel.addListener(this);
+    stateChanged();
 
-        // Each time this screen is shown, ask the use case for the current data,
-        // since another screen (such as import) may have changed it.
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentShown(ComponentEvent event) {
-                controller.loadCurrentData();
-            }
+    // Each time this screen is shown, ask the use case for the current data,
+    // since another screen (such as import) may have changed it.
+    addComponentListener(
+        new ComponentAdapter() {
+          @Override
+          public void componentShown(ComponentEvent event) {
+            controller.loadCurrentData();
+          }
         });
+  }
+
+  @Override
+  public void stateChanged() {
+    final FilterState state = viewModel.getState();
+    showTable(state);
+    showColumns(state.getColumnNames());
+    showMessage(state);
+    applyButton.setEnabled(!state.getColumnNames().isEmpty());
+    undoButton.setEnabled(state.canUndo());
+    resetButton.setEnabled(state.canUndo());
+  }
+
+  private void nameComponents() {
+    table.setName("table");
+    operationBox.setName("operation");
+    columnBox.setName("column");
+    applyButton.setName("apply");
+    undoButton.setName("undo");
+    resetButton.setName("reset");
+    backButton.setName("back");
+    rowCountLabel.setName("rowCount");
+    messageLabel.setName("message");
+  }
+
+  private void addOperations() {
+    for (OperationPanel panel : operationPanels) {
+      operationBox.addItem(panel.getOperationName());
+      inputPanel.add(panel.getComponent(), panel.getOperationName());
     }
+  }
 
-    @Override
-    public void stateChanged() {
-        final FilterState state = viewModel.getState();
-        showTable(state);
-        showColumns(state.getColumnNames());
-        showMessage(state);
-        applyButton.setEnabled(!state.getColumnNames().isEmpty());
-        undoButton.setEnabled(state.canUndo());
-        resetButton.setEnabled(state.canUndo());
-    }
+  private void layOutComponents() {
+    // First row: choose and apply an operation. Second row: undo, reset and leave.
+    final JPanel operationRow = new JPanel();
+    operationRow.add(new JLabel("Operation"));
+    operationRow.add(operationBox);
+    operationRow.add(new JLabel("Column"));
+    operationRow.add(columnBox);
+    operationRow.add(inputPanel);
+    operationRow.add(applyButton);
 
-    private void nameComponents() {
-        table.setName("table");
-        operationBox.setName("operation");
-        columnBox.setName("column");
-        applyButton.setName("apply");
-        undoButton.setName("undo");
-        resetButton.setName("reset");
-        backButton.setName("back");
-        rowCountLabel.setName("rowCount");
-        messageLabel.setName("message");
-    }
+    final JPanel buttonRow = new JPanel();
+    buttonRow.add(undoButton);
+    buttonRow.add(resetButton);
+    buttonRow.add(backButton);
 
-    private void addOperations() {
-        for (OperationPanel panel : operationPanels) {
-            operationBox.addItem(panel.getOperationName());
-            inputPanel.add(panel.getComponent(), panel.getOperationName());
-        }
-    }
+    final JPanel controls = new JPanel(new BorderLayout());
+    controls.add(operationRow, BorderLayout.NORTH);
+    controls.add(buttonRow, BorderLayout.SOUTH);
 
-    private void layOutComponents() {
-        // First row: choose and apply an operation. Second row: undo, reset and leave.
-        final JPanel operationRow = new JPanel();
-        operationRow.add(new JLabel("Operation"));
-        operationRow.add(operationBox);
-        operationRow.add(new JLabel("Column"));
-        operationRow.add(columnBox);
-        operationRow.add(inputPanel);
-        operationRow.add(applyButton);
+    final JPanel status = new JPanel(new BorderLayout(PADDING, 0));
+    status.add(messageLabel, BorderLayout.CENTER);
+    status.add(rowCountLabel, BorderLayout.EAST);
 
-        final JPanel buttonRow = new JPanel();
-        buttonRow.add(undoButton);
-        buttonRow.add(resetButton);
-        buttonRow.add(backButton);
+    setLayout(new BorderLayout(PADDING, PADDING));
+    setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+    add(controls, BorderLayout.NORTH);
+    add(new JScrollPane(table), BorderLayout.CENTER);
+    add(status, BorderLayout.SOUTH);
+  }
 
-        final JPanel controls = new JPanel(new BorderLayout());
-        controls.add(operationRow, BorderLayout.NORTH);
-        controls.add(buttonRow, BorderLayout.SOUTH);
+  private void showSelectedInputs() {
+    inputLayout.show(inputPanel, (String) operationBox.getSelectedItem());
+  }
 
-        final JPanel status = new JPanel(new BorderLayout(PADDING, 0));
-        status.add(messageLabel, BorderLayout.CENTER);
-        status.add(rowCountLabel, BorderLayout.EAST);
+  private void applySelectedOperation() {
+    final OperationPanel selected = operationPanels.get(operationBox.getSelectedIndex());
+    selected.apply((String) columnBox.getSelectedItem());
+  }
 
-        setLayout(new BorderLayout(PADDING, PADDING));
-        setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
-        add(controls, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(status, BorderLayout.SOUTH);
-    }
-
-    private void showSelectedInputs() {
-        inputLayout.show(inputPanel, (String) operationBox.getSelectedItem());
-    }
-
-    private void applySelectedOperation() {
-        final OperationPanel selected = operationPanels.get(operationBox.getSelectedIndex());
-        selected.apply((String) columnBox.getSelectedItem());
-    }
-
-    private void showTable(FilterState state) {
-        final DefaultTableModel model = new DefaultTableModel(state.getColumnNames().toArray(), 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
+  private void showTable(FilterState state) {
+    final DefaultTableModel model =
+        new DefaultTableModel(state.getColumnNames().toArray(), 0) {
+          @Override
+          public boolean isCellEditable(int row, int column) {
+            return false;
+          }
         };
-        for (List<Double> row : state.getRows()) {
-            model.addRow(row.toArray());
-        }
-        table.setModel(model);
-        rowCountLabel.setText("Rows: " + state.getRows().size());
+    for (List<Double> row : state.getRows()) {
+      model.addRow(row.toArray());
     }
+    table.setModel(model);
+    rowCountLabel.setText("Rows: " + state.getRows().size());
+  }
 
-    private void showColumns(List<String> columnNames) {
-        final Object previous = columnBox.getSelectedItem();
-        columnBox.removeAllItems();
-        for (String columnName : columnNames) {
-            columnBox.addItem(columnName);
-        }
-        // A combo box ignores items it does not contain, so a missing column leaves the first one selected.
-        columnBox.setSelectedItem(previous == null ? columnBox.getSelectedItem() : previous);
+  private void showColumns(List<String> columnNames) {
+    final Object previous = columnBox.getSelectedItem();
+    columnBox.removeAllItems();
+    for (String columnName : columnNames) {
+      columnBox.addItem(columnName);
     }
+    // A combo box ignores items it does not contain, so a missing column leaves the first one
+    // selected.
+    columnBox.setSelectedItem(previous == null ? columnBox.getSelectedItem() : previous);
+  }
 
-    private void showMessage(FilterState state) {
-        messageLabel.setText(state.getMessage());
-        if (state.isSuccess()) {
-            messageLabel.setForeground(getForeground());
-        } else {
-            messageLabel.setForeground(ERROR_COLOR);
-        }
+  private void showMessage(FilterState state) {
+    messageLabel.setText(state.getMessage());
+    if (state.isSuccess()) {
+      messageLabel.setForeground(getForeground());
+    } else {
+      messageLabel.setForeground(ERROR_COLOR);
     }
+  }
 }
