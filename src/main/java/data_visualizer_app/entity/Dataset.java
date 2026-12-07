@@ -8,6 +8,7 @@ public final class Dataset {
   private final String name;
   private final DataTable data;
 
+  /** Creates a dataset with a name and its imported data. */
   public Dataset(String name, DataTable data) {
     this.name = name;
     this.data = data;

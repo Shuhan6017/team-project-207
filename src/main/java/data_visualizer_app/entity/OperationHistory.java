@@ -11,6 +11,7 @@ import java.util.List;
 public class OperationHistory {
   private final List<WorkingSetMemento> mementos = new ArrayList<>();
 
+  /** Saves a snapshot as the most recent one. */
   public void push(WorkingSetMemento memento) {
     mementos.add(memento);
   }

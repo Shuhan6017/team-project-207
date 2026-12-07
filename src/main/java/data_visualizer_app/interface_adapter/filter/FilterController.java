@@ -13,6 +13,7 @@ import java.util.Map;
 public class FilterController {
   private final ApplyOperationInputBoundary interactor;
 
+  /** Creates a controller that sends requests to the filter use case. */
   public FilterController(ApplyOperationInputBoundary interactor) {
     this.interactor = interactor;
   }
@@ -26,23 +27,28 @@ public class FilterController {
         new ApplyOperationInputData(OperationType.THRESHOLD_FILTER, column, parameters));
   }
 
+  /** Replaces each value in the column with its natural log. */
   public void logTransform(String column) {
     interactor.execute(
         new ApplyOperationInputData(OperationType.LOG_TRANSFORM, column, new HashMap<>()));
   }
 
+  /** Shows the current working set. */
   public void loadCurrentData() {
     interactor.loadCurrentData();
   }
 
+  /** Undoes the last operation. */
   public void undo() {
     interactor.undo();
   }
 
+  /** Restores the data as it was imported. */
   public void reset() {
     interactor.reset();
   }
 
+  /** Returns to the graph screen. */
   public void switchToGraphView() {
     interactor.switchToGraphView();
   }

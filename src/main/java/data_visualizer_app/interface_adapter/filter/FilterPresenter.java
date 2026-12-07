@@ -10,6 +10,7 @@ public class FilterPresenter implements ApplyOperationOutputBoundary {
   private final FilterViewModel viewModel;
   private final ViewManagerModel viewManagerModel;
 
+  /** Creates a presenter that updates the filter view and switches screens. */
   public FilterPresenter(FilterViewModel viewModel, ViewManagerModel viewManagerModel) {
     this.viewModel = viewModel;
     this.viewManagerModel = viewManagerModel;

@@ -12,6 +12,7 @@ import java.util.List;
 public class LogTransformOperation implements DataOperation {
   private final String column;
 
+  /** Creates a log transform of the given column. */
   public LogTransformOperation(String column) {
     this.column = column;
   }

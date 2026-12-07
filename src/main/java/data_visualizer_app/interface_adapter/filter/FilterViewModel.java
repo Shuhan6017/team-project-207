@@ -22,6 +22,7 @@ public class FilterViewModel {
     }
   }
 
+  /** Adds a listener to notify when the state changes. */
   public void addListener(FilterViewModelListener listener) {
     listeners.add(listener);
   }

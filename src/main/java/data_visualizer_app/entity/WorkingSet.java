@@ -9,6 +9,7 @@ public class WorkingSet {
   private DataTable data;
   private final OperationHistory history = new OperationHistory();
 
+  /** Creates a working set holding the given data, with an empty history. */
   public WorkingSet(DataTable data) {
     this.data = data;
   }
@@ -25,10 +26,12 @@ public class WorkingSet {
     return history;
   }
 
+  /** Returns a snapshot of the current data. */
   public WorkingSetMemento createMemento() {
     return new WorkingSetMemento(data);
   }
 
+  /** Replaces the current data with the data saved in the snapshot. */
   public void restore(WorkingSetMemento memento) {
     this.data = memento.getData();
   }

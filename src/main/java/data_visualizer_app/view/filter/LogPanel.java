@@ -9,6 +9,7 @@ public class LogPanel implements OperationPanel {
   private final FilterController controller;
   private final JPanel panel = new JPanel();
 
+  /** Creates the panel; the log transform needs no inputs besides the column. */
   public LogPanel(FilterController controller) {
     this.controller = controller;
   }

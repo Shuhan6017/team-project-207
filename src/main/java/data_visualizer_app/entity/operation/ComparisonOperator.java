@@ -51,6 +51,7 @@ public enum ComparisonOperator {
     return symbol;
   }
 
+  /** Returns whether the left value compares to the right value with this operator. */
   public abstract boolean test(double left, double right);
 
   /**

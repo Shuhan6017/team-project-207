@@ -46,6 +46,7 @@ public class FilterState {
     return success;
   }
 
+  /** Returns whether there is an operation to undo. */
   public boolean canUndo() {
     return canUndo;
   }

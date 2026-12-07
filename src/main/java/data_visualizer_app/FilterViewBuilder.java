@@ -26,6 +26,7 @@ public class FilterViewBuilder {
   private final WorkingSetDataAccessInterface dataAccessObject;
   private final ViewManagerModel viewManagerModel;
 
+  /** Creates a builder that connects the filter use case to the shared working set and screens. */
   public FilterViewBuilder(
       WorkingSetDataAccessInterface dataAccessObject, ViewManagerModel viewManagerModel) {
     this.dataAccessObject = dataAccessObject;

@@ -10,6 +10,7 @@ public class SortOperation implements DataOperation {
   private final String column;
   private final SortDirection direction;
 
+  /** Creates a sort by the column in the given direction. */
   public SortOperation(String column, SortDirection direction) {
     this.column = column;
     this.direction = direction;

@@ -5,6 +5,7 @@ package data_visualizer_app.entity;
  * to the user.
  */
 public class InvalidOperationException extends RuntimeException {
+  /** Creates the exception with a message that is shown to the user. */
   public InvalidOperationException(String message) {
     super(message);
   }
