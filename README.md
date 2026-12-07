@@ -4,7 +4,7 @@
 
 | Member | GitHub |
 |--------|--------|
-| Rex (Sheng-Chieh) Huang | [@sc-1101-rex](https://github.com/sc-1101-rex) |
+| Rex (Sheng-Chieh) Huang | [@sc-1101-rex](https://github.com/sc-1101-rex) [@MyNameIsRex](https://github.com/MyNameIsRex) |
 | Shaorui Wu | [@ShaoruiWu](https://github.com/ShaoruiWu) |
 | Shuhan Yuan | [@Shuhan6017](https://github.com/Shuhan6017) |
 | Alexander Abesteh | [@alexanderabesteh](https://github.com/alexanderabesteh) |
