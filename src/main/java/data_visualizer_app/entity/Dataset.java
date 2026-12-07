@@ -1,23 +1,24 @@
 package data_visualizer_app.entity;
 
 /**
- * The canonical form of an imported dataset. It never changes once created;
- * all edits happen on a {@link WorkingSet} copied from it.
+ * The canonical form of an imported dataset. It never changes once created; all edits happen on a
+ * {@link WorkingSet} copied from it.
  */
 public final class Dataset {
-    private final String name;
-    private final DataTable data;
+  private final String name;
+  private final DataTable data;
 
-    public Dataset(String name, DataTable data) {
-        this.name = name;
-        this.data = data;
-    }
+  /** Creates a dataset with a name and its imported data. */
+  public Dataset(String name, DataTable data) {
+    this.name = name;
+    this.data = data;
+  }
 
-    public String getName() {
-        return name;
-    }
+  public String getName() {
+    return name;
+  }
 
-    public DataTable getData() {
-        return data;
-    }
+  public DataTable getData() {
+    return data;
+  }
 }
