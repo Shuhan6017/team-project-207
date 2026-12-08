@@ -21,6 +21,8 @@ import java.awt.FontMetrics;
 import com.lowagie.text.pdf.PdfContentByte;
 import com.lowagie.text.pdf.BaseFont;
 import com.lowagie.text.Element;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfPCell;
 
 public class FileSaveDataAccessObject implements SaveDataAccessInterface {
 
@@ -47,11 +49,11 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface {
     @Override
     public void saveJpg(BufferedImage chartImage, String filePath) {
         try {
-            BufferedImage rgbImage = new BufferedImage(chartImage.getWidth(), chartImage.getHeight(), BufferedImage.TYPE_INT_RGB);
+            BufferedImage rgbImage = new BufferedImage(chartImage.getWidth(),
+                    chartImage.getHeight(), BufferedImage.TYPE_INT_RGB);
             Graphics2D g2d = rgbImage.createGraphics();
             g2d.drawImage(chartImage, 0, 0, java.awt.Color.WHITE, null);
 
-            // 👇 新增：在图片上画水印
             g2d.setFont(new Font("Arial", Font.BOLD, 24));
             g2d.setColor(new java.awt.Color(150, 150, 150, 100)); // 半透明灰色
             String watermarkText = "Exported by DataViz";
@@ -60,7 +62,6 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface {
             int y = rgbImage.getHeight() - 20;
             g2d.drawString(watermarkText, x, y);
 
-            // 👇 新增：释放画笔资源
             g2d.dispose();
 
 
@@ -78,36 +79,57 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface {
             document.open();
 
             // 1. write the data
-            if (dataTable != null && dataTable.getColumnNames() != null) {
-                document.add(new Paragraph(String.join(" | ", dataTable.getColumnNames())));
-                for (List<Double> row : dataTable.getRows()) {
-                    StringBuilder sb = new StringBuilder();
-                    for (Double val : row) sb.append(val).append(" | ");
-                    document.add(new Paragraph(sb.toString()));
+            if (dataTable != null
+                    && !dataTable.getColumnNames().isEmpty()) {
+                int columnCount = dataTable.getColumnNames().size();
+                PdfPTable table = new PdfPTable(columnCount);
+                table.setWidthPercentage(100);
+                table.setSpacingBefore(10f);
+                table.setSpacingAfter(10f);
+
+                // Write headers
+                for (String colName : dataTable.getColumnNames()) {
+                    PdfPCell headerCell = new PdfPCell(new Paragraph(colName,
+                            new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 12,
+                                    com.lowagie.text.Font.BOLD)));
+                    headerCell.setBackgroundColor(new java.awt.Color(200, 200, 200)); // 灰色背景
+                    headerCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                    table.addCell(headerCell);
                 }
+
+                // Write rows
+                for (List<Double> row : dataTable.getRows()) {
+                    for (Double val : row) {
+                        PdfPCell dataCell = new PdfPCell(new Paragraph(String.valueOf(val)));
+                        dataCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                        table.addCell(dataCell);
+                    }
+                }
+
+                document.add(table);
                 document.add(new Paragraph("\n"));
             }
-
             // 2. chart
             if (chartImage != null) {
                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
                 ImageIO.write(chartImage, "png", baos);
                 Image pdfImg = Image.getInstance(baos.toByteArray());
-                pdfImg.scaleToFit(500, 400); //limit the chart to fit
+                pdfImg.scaleToFit(500, 400);
                 document.add(pdfImg);
             }
 
-            PdfContentByte canvas = writer.getDirectContent(); // 放在底层，不遮挡文字
+            PdfContentByte canvas = writer.getDirectContent();
             canvas.saveState();
-            BaseFont bf = BaseFont.createFont(BaseFont.HELVETICA_BOLD, BaseFont.WINANSI, BaseFont.EMBEDDED);
+            BaseFont bf = BaseFont.createFont(BaseFont.HELVETICA_BOLD,
+                    BaseFont.WINANSI, BaseFont.EMBEDDED);
             canvas.setFontAndSize(bf, 60);
-            canvas.setColorFill(new java.awt.Color(200, 200, 200, 80)); // 浅灰色透明
+            canvas.setColorFill(new java.awt.Color(200, 200, 200, 80));
 
             canvas.beginText();
             canvas.showTextAligned(Element.ALIGN_CENTER, "DATAVIZ REPORT",
                     document.getPageSize().getWidth() / 2,
                     document.getPageSize().getHeight() / 2,
-                    45); // 倾斜 45 度
+                    45);
             canvas.endText();
             canvas.restoreState();
 
